@@ -93,3 +93,7 @@ Notes say what was built where it is simpler than ADO.
 - [x] **Growth goals and contributions on the person page** — the goals a
       person owns with their progress, and their contributions newest first
       with "Show more"; goals list takes `?ownerPersonId=`
+- [x] **Search on the board** — a search box above the board and list finds
+      items by words in their title or description as you type (case and
+      Turkish letters ignored, `#12` or `KEY-12` finds the item); kept with
+      the other filters for the session

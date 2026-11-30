@@ -470,6 +470,7 @@ export const TR: Record<string, string> = {
   Unassigned: "Atanmamış",
   "No sprint": "Sprint yok",
   "Clear tags": "Etiketleri temizle",
+  "Search title or description": "Başlıkta veya açıklamada ara",
   "No tasks match the current filters.": "Filtrelere uyan görev yok.",
   Assignees: "Atananlar",
   "Weekly summary": "Haftalık özet",

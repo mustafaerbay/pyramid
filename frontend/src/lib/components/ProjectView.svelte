@@ -40,6 +40,7 @@
 	import HooksManager from '$lib/components/HooksManager.svelte';
 	import { cloneBody, descendants, templateFields } from '$lib/clone';
 	import { teamFilter } from '$lib/teams';
+	import { matchesSearch } from '$lib/taskSearch';
 	import { download, downloadBytes, parseCsv, XLSX_TYPE } from '$lib/csv';
 	import { writeXlsx } from '$lib/xlsx';
 	import { tasksToCsv, type Lookups } from '$lib/taskCsv';
@@ -187,6 +188,8 @@
 	// Tasks must carry every selected tag.
 	let taskTagFilters = $state<string[]>([]);
 	let taskTypeFilter = $state<string>('');
+	// Words to find in an item's title or description (see taskSearch.ts).
+	let taskSearch = $state('');
 	let taskModalType = $state<WorkItemType>('task');
 	// List (grouped by milestone) or Kanban board; remembered per browser.
 	let taskView = $state<'list' | 'board'>('list');
@@ -380,13 +383,14 @@
 				taskSprintFilter = f.sprint ?? '';
 				taskAreaFilter = f.area ?? '';
 				taskTeamFilter = f.team ?? '';
+				taskSearch = f.search ?? '';
 			}
 		} catch {
 			// storage blocked or bad data: start unfiltered
 		}
 	});
 	$effect(() => {
-		const f = { status: taskStatusFilters, assignee: taskAssigneeFilter, tags: taskTagFilters, type: taskTypeFilter, sprint: taskSprintFilter, area: taskAreaFilter, team: taskTeamFilter };
+		const f = { status: taskStatusFilters, assignee: taskAssigneeFilter, tags: taskTagFilters, type: taskTypeFilter, sprint: taskSprintFilter, area: taskAreaFilter, team: taskTeamFilter, search: taskSearch };
 		if (!filtersRead) return;
 		try {
 			sessionStorage.setItem(filterKey(), JSON.stringify(f));
@@ -559,6 +563,7 @@
 		if (taskAssigneeFilter && taskAssigneeFilter !== '__unassigned__' && !t.assigneeIds.includes(taskAssigneeFilter))
 			return false;
 		if (taskTypeFilter && t.type !== taskTypeFilter) return false;
+		if (!matchesSearch(t, taskSearch, project?.key)) return false;
 		if (areaFilterIds && !(t.areaId && areaFilterIds.has(t.areaId))) return false;
 		if (teamMatch && !teamMatch(t)) return false;
 		if (taskSprintFilter === '__none__' ? t.sprintId : taskSprintFilter && t.sprintId !== taskSprintFilter) return false;
@@ -1725,6 +1730,19 @@
 				</div>
 			{:else}
 				<div class="flex flex-wrap items-center gap-3">
+					<div class="relative w-full sm:w-64">
+						<svg class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" /></svg>
+						<input
+							type="search"
+							class="input w-full pl-8"
+							placeholder="Search title or description"
+							aria-label="Search title or description"
+							bind:value={taskSearch}
+							onkeydown={(e) => {
+								if (e.key === 'Escape') taskSearch = '';
+							}}
+						/>
+					</div>
 					<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
 						{#each statusFilterOptions as opt (opt.value)}
 							{@const selected = taskStatusFilters.includes(opt.value)}
@@ -1825,6 +1843,9 @@
 						</div>
 					{/if}
 				</div>
+				{#if taskSearch.trim() && !tasks.some(matchesTaskFilters)}
+					<p class="text-sm text-slate-600" role="status">No items match “{taskSearch.trim()}”.</p>
+				{/if}
 
 				{#if taskView === 'board'}
 					<TaskBoard

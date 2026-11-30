@@ -18,6 +18,7 @@ const PATTERNS: [RegExp, string][] = [
 	[/^Due (.+)$/, 'Bitiş $1'],
 	[/^Copied as #(\d+)\.$/, '#$1 olarak kopyalandı.'],
 	[/^Results for “(.+)”$/, '“$1” için sonuçlar'],
+	[/^No items match “(.+)”\.$/, '“$1” ile eşleşen kayıt yok.'],
 	[/^All results for “(.+)” →$/, '“$1” için tüm sonuçlar →'],
 	[/^Page (\d+) of (\d+)$/, 'Sayfa $1 / $2'],
 	[/^(\d+) in total$/, 'Toplam $1'],
