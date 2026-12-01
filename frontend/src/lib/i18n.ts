@@ -3,6 +3,7 @@ import { TR } from './i18n.tr';
 
 /** Rules for text with numbers or names in it. */
 const PATTERNS: [RegExp, string][] = [
+	[/^Open (.+) in a new tab$/, '$1 kaydını yeni sekmede aç'],
 	[/^(\d+) items?$/, '$1 öğe'],
 	[/^(\d+) tasks?$/, '$1 görev'],
 	[/^(\d+) cases$/, '$1 test case'],

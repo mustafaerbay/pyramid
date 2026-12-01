@@ -387,6 +387,10 @@
 		editingDesc = false;
 	}
 	const childLink = (t: Task) => itemHref(t.projectId, t.number);
+	const linkById = (id: string) => {
+		const t = projectTasks.find((x) => x.id === id);
+		return t ? childLink(t) : null;
+	};
 	const itemLink = (n: number) => {
 		const t = projectTasks.find((x) => x.number === n);
 		return t ? childLink(t) : null;
@@ -522,16 +526,28 @@
 
 {#snippet parentF()}
 			{#if parentChoices.length > 0 || parentId}
-				<label class="block text-sm">
-					<span class="mb-1 block font-medium text-slate-700">Parent task</span>
-					<select class="input" value={parentId} onchange={(e) => pickParent(e.currentTarget.value)}>
-						<option value="">None (top-level task)</option>
-						{#each parentChoices as p (p.id)}
-							<option value={p.id}>#{p.number} {p.title}</option>
-						{/each}
-					</select>
-				</label>
+				<div class="text-sm">
+					<label class="block">
+						<span class="mb-1 block font-medium text-slate-700">Parent task</span>
+						<select class="input" value={parentId} onchange={(e) => pickParent(e.currentTarget.value)}>
+							<option value="">None (top-level task)</option>
+							{#each parentChoices as p (p.id)}
+								<option value={p.id}>#{p.number} {p.title}</option>
+							{/each}
+						</select>
+					</label>
+					{@render openLink(parentId)}
+				</div>
 			{/if}
+{/snippet}
+
+{#snippet openLink(id: string)}
+	{@const href = id ? linkById(id) : null}
+	{#if href}
+		<a class="mt-1 inline-flex min-h-6 items-center text-xs text-indigo-700 hover:underline" {href} target="_blank" rel="noopener"
+			>Open in a new tab<span aria-hidden="true" class="ml-0.5">↗</span></a
+		>
+	{/if}
 {/snippet}
 
 {#snippet linksF()}
@@ -543,20 +559,24 @@
 					options={blockerChoices}
 					all={projectTasks}
 					tone="amber"
+					href={linkById}
 				/>
 			{/if}
 
 			{#if linkChoices.length > 0}
-				<TaskPicker label="Related" placeholder="Link a related task…" bind:ids={relatedIds} options={linkChoices} all={projectTasks} />
-				<label class="block text-sm">
-					<span class="mb-1 block font-medium text-slate-700">Duplicate of</span>
-					<select class="input" bind:value={duplicateOfId}>
-						<option value="">Not a duplicate</option>
-						{#each linkChoices as t (t.id)}
-							<option value={t.id}>#{t.number} {t.title}</option>
-						{/each}
-					</select>
-				</label>
+				<TaskPicker label="Related" placeholder="Link a related task…" bind:ids={relatedIds} options={linkChoices} all={projectTasks} href={linkById} />
+				<div class="text-sm">
+					<label class="block">
+						<span class="mb-1 block font-medium text-slate-700">Duplicate of</span>
+						<select class="input" bind:value={duplicateOfId}>
+							<option value="">Not a duplicate</option>
+							{#each linkChoices as t (t.id)}
+								<option value={t.id}>#{t.number} {t.title}</option>
+							{/each}
+						</select>
+					</label>
+					{@render openLink(duplicateOfId)}
+				</div>
 			{/if}
 {/snippet}
 

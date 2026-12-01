@@ -97,3 +97,5 @@ Notes say what was built where it is simpler than ADO.
       items by words in their title or description as you type (case and
       Turkish letters ignored, `#12` or `KEY-12` finds the item); kept with
       the other filters for the session
+- [x] **Linked items open from the item page** — "Waiting on" and "Related"
+      chips, the parent and "Duplicate of" open the linked item in a new tab

@@ -8,7 +8,8 @@
 		ids = $bindable([]),
 		options,
 		all,
-		tone = 'slate'
+		tone = 'slate',
+		href
 	}: {
 		label: string;
 		placeholder: string;
@@ -18,6 +19,8 @@
 		/** Every task, to name the picked ones. */
 		all: Option[];
 		tone?: 'slate' | 'amber';
+		/** Where a picked task opens (in a new tab); no link when it returns null. */
+		href?: (id: string) => string | null;
 	} = $props();
 
 	const ref = (id: string) => {
@@ -35,7 +38,17 @@
 		<ul class="mb-2 flex flex-wrap gap-1.5">
 			{#each ids as id (id)}
 				<li class="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs ring-1 ring-inset {chip}">
-					<span class="truncate">{ref(id)}</span>
+					{#if href?.(id)}
+						<a
+							class="truncate underline-offset-2 hover:underline"
+							href={href(id)}
+							target="_blank"
+							rel="noopener"
+							title="Open {ref(id)} in a new tab">{ref(id)}</a
+						>
+					{:else}
+						<span class="truncate">{ref(id)}</span>
+					{/if}
 					<button
 						type="button"
 						class="-mr-1 rounded-full px-1 leading-none opacity-60 hover:opacity-100"
